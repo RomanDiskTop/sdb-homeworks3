@@ -1,0 +1,72 @@
+services:
+  elasticsearch:
+    image: bitnami/elasticsearch:8.12.0 #Образ от Bitnami (остальные залочины)
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node #режим одного узла
+      - ELASTICSEARCH_CLUSTER_NAME=rk-mambo-jambo #имя кластера
+      - xpack.security.enabled=false #отключаем https
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/bitnami/elasticsearch/data
+    networks:
+      - elk
+
+  kibana:
+    image: bitnami/kibana:8.12.0
+    container_name: kibana
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - elk
+
+  #logstash:
+  # image: bitnami/logstash:8.12.0
+  # container_name: logstash
+  # depends_on:
+  #   - elasticsearch
+  # volumes:
+  #   - ./logstash-config:/bitnami/logstash/pipeline # Конфиг Logstash
+  #   - ./nginx-logs:/opt/bitnami/nginx/logs # Папка с логами Nginx
+  # ports:
+  #   - "5044:5044"
+  # networks:
+  #   - elk
+  
+  # filebeat:
+  # image: docker.elastic.co/beats/filebeat:8.12.2
+  # container_name: filebeat
+  # user: root
+  # depends_on:
+  #  - elasticsearch
+  #  - nginx
+  # volumes:
+  #  - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+  #  - ./nginx-logs:/var/log/nginx:ro
+     # Добавляем volume для данных Filebeat
+  #  - filebeat-data:/usr/share/filebeat/data
+  # networks:
+  #  - elk
+
+  nginx:
+    image: bitnami/nginx:latest
+    container_name: nginx
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx-logs:/opt/bitnami/nginx/logs # Папка с логами Nginx
+    networks:
+      - elk
+
+volumes:
+  es_data:
+    driver: local
+
+networks:
+  elk:
+    driver: bridge
