@@ -87,3 +87,37 @@ output {
 ```
 
 ![Cкриншот «Задание 3»](img/point_3.png)
+
+### Задание 4. Filebeat.
+Установите и запустите Filebeat. Переключите поставку логов Nginx с Logstash на Filebeat.
+
+Приведите скриншот интерфейса Kibana, на котором видны логи Nginx, которые были отправлены через Filebeat.
+
+### Ответ на задание 4
+
+
+radmin@elk:~/playbook$ cat ~/playbook/filebeat/filebeat.yml
+
+```
+filebeat.inputs:
+- type: filestream
+  id: "nginx-logs"  # Добавляем уникальный ID
+  enabled: true
+  paths:
+    - /var/log/nginx/access.log*
+    - /var/log/nginx/error.log*
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  indices:
+    - index: "nginx-logs-%{+yyyy.MM.dd}"
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+
+strict.perms: false
+logging.to_files: false
+logging.to_stderr: true
+logging.level: info
+```
+![Cкриншот «Задание 4»](img/point_4.png)
